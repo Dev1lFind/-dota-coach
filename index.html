@@ -12,22 +12,28 @@
 <header class="top">
   <div class="brand">Dota Coach</div>
   <form id="form" class="search">
-    <input id="pid" placeholder="Dota ID" inputmode="numeric">
+    <input id="pid" placeholder="Dota ID" inputmode="numeric" pattern="[0-9]+" maxlength="10" aria-label="Dota ID" required>
     <button type="submit">Разобрать</button>
     <button type="button" id="demo" class="ghost">Пример</button>
   </form>
 </header>
 
-<div id="status" class="status"></div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
 
 <main>
-  <section id="tab-review" class="tab">
+  <section id="tab-home" class="tab">
+    <div id="home"></div>
+  </section>
+
+  <section id="tab-review" class="tab hidden">
     <div id="hero" class="hidden"></div>
     <div id="awards" class="hidden"></div>
     <div id="roast" class="hidden"></div>
+    <div id="items" class="hidden"></div>
     <div id="scores" class="hidden"></div>
     <div id="tips" class="hidden"></div>
     <div id="table" class="hidden"></div>
+    <div id="map"></div>
   </section>
 
   <section id="tab-history" class="tab hidden">
@@ -44,17 +50,49 @@
     <div id="meta"></div>
   </section>
 
-  <section id="tab-map" class="tab hidden">
-    <div class="label">Карта матча</div>
-    <div id="map"></div>
+  <section id="tab-game" class="tab hidden">
+    <div class="label">Фан-зона</div>
+    <div class="seg">
+      <button type="button" id="fun-challenge" class="on">Рулетка</button>
+      <button type="button" id="fun-quiz">Больше / меньше</button>
+    </div>
+    <div id="challenge-panel">
+      <div class="card casino">
+        <div class="casino-top"><span>ЧЕЛЛЕНДЖ НА КАТКУ</span><span id="challenge-points">0 XP</span></div>
+        <div id="challenge-account" class="muted"></div>
+        <div class="seg casino-modes">
+          <button type="button" id="challenge-ranked" class="on">Обычный</button>
+          <button type="button" id="challenge-chaos">Хаос</button>
+        </div>
+        <div class="roulette">
+          <div id="challenge-rarity" class="rarity">СУДЬБА ЖДЁТ</div>
+          <h2 id="challenge-title">Крути рулетку</h2>
+          <p id="challenge-description">Получишь случайную миссию на следующую игру.</p>
+          <div id="challenge-reward" class="reward"></div>
+        </div>
+        <button type="button" id="challenge-spin" class="spin-button">🎲 Крутить</button>
+        <div class="challenge-actions">
+          <button type="button" id="challenge-check" class="hidden">Проверить матч</button>
+          <button type="button" id="challenge-manual" class="ghost hidden">Отметить в лобби</button>
+          <button type="button" id="challenge-cancel" class="ghost hidden">Сбросить</button>
+        </div>
+        <div id="challenge-status" class="challenge-status" role="status" aria-live="polite"></div>
+      </div>
+      <div id="challenge-history" class="card"></div>
+    </div>
+    <div id="quiz-panel" class="hidden">
+      <div id="game"></div>
+      <button type="button" id="quiz-start" class="spin-button">Начать игру</button>
+    </div>
   </section>
 </main>
 
 <nav class="nav">
-  <button type="button" data-tab="review" class="on"><i>1</i><span>Разбор</span></button>
-  <button type="button" data-tab="history"><i>2</i><span>История</span></button>
-  <button type="button" data-tab="meta"><i>3</i><span>Мета</span></button>
-  <button type="button" data-tab="map"><i>4</i><span>Карта</span></button>
+  <button type="button" data-tab="home" class="on"><i>⌂</i><span>Главная</span></button>
+  <button type="button" data-tab="review"><i>◉</i><span>Разбор</span></button>
+  <button type="button" data-tab="history"><i>≡</i><span>История</span></button>
+  <button type="button" data-tab="meta"><i>↗</i><span>Мета</span></button>
+  <button type="button" data-tab="game"><i>◆</i><span>Фан-зона</span></button>
 </nav>
 
 <script src="app.js"></script>
