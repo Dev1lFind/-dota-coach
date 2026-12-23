@@ -2,31 +2,60 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dota Coach</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="bg-glow"></div>
+
 <header class="top">
-  <div class="logo">DOTA <span>COACH</span></div>
+  <div class="brand">Dota Coach</div>
   <form id="form" class="search">
-    <input id="pid" placeholder="Dota ID" inputmode="numeric" value="92723688">
+    <input id="pid" placeholder="Dota ID" inputmode="numeric">
     <button type="submit">Разобрать</button>
     <button type="button" id="demo" class="ghost">Пример</button>
   </form>
 </header>
 
+<div id="status" class="status"></div>
+
 <main>
-  <div id="status" class="status"></div>
-  <div id="history" class="history"></div>
-  <section id="hero" class="hero hidden"></section>
-  <section id="awards" class="awards hidden"></section>
-  <section id="scores" class="scores hidden"></section>
-  <section id="table" class="table-wrap hidden"></section>
-  <section id="tips" class="tips hidden"></section>
+  <section id="tab-review" class="tab">
+    <div id="hero" class="hidden"></div>
+    <div id="awards" class="hidden"></div>
+    <div id="roast" class="hidden"></div>
+    <div id="scores" class="hidden"></div>
+    <div id="tips" class="hidden"></div>
+    <div id="table" class="hidden"></div>
+  </section>
+
+  <section id="tab-history" class="tab hidden">
+    <div class="label">Последние игры</div>
+    <div id="history"></div>
+  </section>
+
+  <section id="tab-meta" class="tab hidden">
+    <div class="label">Мета</div>
+    <div class="seg">
+      <button type="button" id="meta-pro" class="on">Про-сцена</button>
+      <button type="button" id="meta-pub">Высокие ранги</button>
+    </div>
+    <div id="meta"></div>
+  </section>
+
+  <section id="tab-map" class="tab hidden">
+    <div class="label">Карта матча</div>
+    <div id="map"></div>
+  </section>
 </main>
+
+<nav class="nav">
+  <button type="button" data-tab="review" class="on"><i>1</i><span>Разбор</span></button>
+  <button type="button" data-tab="history"><i>2</i><span>История</span></button>
+  <button type="button" data-tab="meta"><i>3</i><span>Мета</span></button>
+  <button type="button" data-tab="map"><i>4</i><span>Карта</span></button>
+</nav>
 
 <script src="app.js"></script>
 </body>
