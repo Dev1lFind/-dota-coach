@@ -3,121 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dota AI тренер</title>
+<title>Dota Coach</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-  body { font-family: system-ui, sans-serif; background: #12151c; color: #e8e8e8; margin: 0; padding: 16px; }
-  h1 { font-size: 20px; margin: 0 0 12px; }
-  input, button { font-size: 16px; padding: 10px; border-radius: 8px; border: 0; }
-  input { width: 60%; background: #222836; color: #fff; }
-  button { background: #c23c2a; color: #fff; margin-left: 6px; }
-  .card { background: #1b2030; border-radius: 12px; padding: 12px; margin-top: 12px; }
-  .bad { color: #ff7b6b; } .good { color: #6bff9a; }
-  .muted { color: #8a93a6; font-size: 14px; }
-  select { font-size: 16px; padding: 8px; border-radius: 8px; background: #222836; color: #fff; border: 0; margin-top: 8px; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>Dota AI тренер</h1>
-<div>
-  <input id="pid" placeholder="Твой Dota ID" inputmode="numeric">
-  <button onclick="loadMatches()">Найти</button>
-</div>
-<div class="muted">Dota ID: в клиенте игры, в профиле, цифры под ником.</div>
-<div id="pick"></div>
-<div id="out"></div>
+<div class="bg-glow"></div>
+<header class="top">
+  <div class="logo">DOTA <span>COACH</span></div>
+  <form id="form" class="search">
+    <input id="pid" placeholder="Dota ID" inputmode="numeric" value="92723688">
+    <button type="submit">Разобрать</button>
+    <button type="button" id="demo" class="ghost">Пример</button>
+  </form>
+</header>
 
-<script>
-const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+<main>
+  <div id="status" class="status"></div>
+  <div id="history" class="history"></div>
+  <section id="hero" class="hero hidden"></section>
+  <section id="awards" class="awards hidden"></section>
+  <section id="scores" class="scores hidden"></section>
+  <section id="table" class="table-wrap hidden"></section>
+  <section id="tips" class="tips hidden"></section>
+</main>
 
-const saved = localStorage.getItem('pid');
-if (saved) document.getElementById('pid').value = saved;
-
-let heroes = {};
-
-async function getHeroes() {
-  if (Object.keys(heroes).length) return;
-  const r = await fetch('https://api.opendota.com/api/constants/heroes');
-  heroes = await r.json();
-}
-
-function heroName(id) {
-  const h = heroes[id];
-  return h ? h.localized_name : 'Герой ' + id;
-}
-
-async function loadMatches() {
-  const pid = document.getElementById('pid').value.trim();
-  if (!pid) return;
-  localStorage.setItem('pid', pid);
-  const out = document.getElementById('out');
-  out.innerHTML = '<div class="card">Загружаю...</div>';
-  try {
-    await getHeroes();
-    const r = await fetch('https://api.opendota.com/api/players/' + pid + '/recentMatches');
-    const list = await r.json();
-    if (!Array.isArray(list) || !list.length) {
-      out.innerHTML = '<div class="card bad">Матчи не найдены. Проверь ID и включи в Доте публичную историю матчей.</div>';
-      return;
-    }
-    const sel = document.createElement('select');
-    sel.innerHTML = list.slice(0, 10).map(function (m, i) {
-      const win = (m.player_slot < 128) === m.radiant_win;
-      return '<option value="' + m.match_id + '">' + (i === 0 ? 'Последний: ' : '') + heroName(m.hero_id) + ' ' + (win ? '(победа)' : '(поражение)') + '</option>';
-    }).join('');
-    sel.onchange = function () { analyze(sel.value, pid); };
-    const pick = document.getElementById('pick');
-    pick.innerHTML = '';
-    pick.appendChild(sel);
-    analyze(list[0].match_id, pid);
-  } catch (e) {
-    out.innerHTML = '<div class="card bad">Ошибка загрузки. Попробуй ещё раз.</div>';
-  }
-}
-
-async function analyze(matchId, pid) {
-  const out = document.getElementById('out');
-  out.innerHTML = '<div class="card">Разбираю матч...</div>';
-  const r = await fetch('https://api.opendota.com/api/matches/' + matchId);
-  const m = await r.json();
-  if (!m.players) {
-    out.innerHTML = '<div class="card bad">Матч ещё не разобран. Подожди пару минут.</div>';
-    return;
-  }
-  const ps = m.players.map(function (p) {
-    const kda = (p.kills + p.assists) / Math.max(1, p.deaths);
-    const radiant = p.player_slot < 128;
-    return { p: p, kda: kda, radiant: radiant, win: radiant === m.radiant_win };
-  });
-  const me = ps.find(function (x) { return String(x.p.account_id) === String(pid); });
-  const feeder = ps.slice().sort(function (a, b) { return b.p.deaths - a.p.deaths; })[0];
-  const best = ps.slice().sort(function (a, b) { return b.kda - a.kda; })[0];
-
-  function line(x) {
-    return heroName(x.p.hero_id) + ': ' + x.p.kills + '/' + x.p.deaths + '/' + x.p.assists + ', GPM ' + x.p.gold_per_min;
-  }
-
-  let html = '<div class="card"><b class="bad">Главный фидер</b><br>' + line(feeder) + '</div>';
-  html += '<div class="card"><b class="good">Лучший по матчу</b><br>' + line(best) + '</div>';
-
-  if (me) {
-    const tips = [];
-    const mins = Math.max(1, m.duration / 60);
-    if (me.p.deaths >= 8) tips.push('Много смертей (' + me.p.deaths + '). Следи за миникартой и не лезь без вижна.');
-    if (me.p.gold_per_min < 350) tips.push('Низкий фарм (' + me.p.gold_per_min + ' GPM). Не пропускай волны крипов, забирай соседние лагеря.');
-    if (me.p.last_hits / mins < 4) tips.push('Мало ластхитов. Потренируй добивание в режиме с ботами.');
-    if (me.p.hero_damage / mins < 500) tips.push('Мало урона по героям. Участвуй в драках раньше и чаще.');
-    if (me.p.assists < 5 && me.p.kills < 5) tips.push('Ты почти не участвовал в убийствах. Двигайся к союзникам на ганках.');
-    if (!tips.length) tips.push('Матч сыгран ровно. Попробуй пушить башни раньше после выигранной драки.');
-    html += '<div class="card"><b>Ты: ' + line(me) + '</b><br>' + (me.win ? 'Победа' : 'Поражение') + '<ul>' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div>';
-  } else {
-    html += '<div class="card muted">Тебя в этом матче не нашёл. Проверь ID.</div>';
-  }
-  out.innerHTML = html;
-}
-
-if (saved) loadMatches();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
