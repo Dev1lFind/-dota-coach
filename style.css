@@ -180,12 +180,6 @@ td small { color: var(--muted); display: block; }
 .gmsg.no { color: var(--red); }
 .gnext { display: block; margin: 12px auto 0; }
 
-.mapbox { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: #0d1018; margin-top: 12px; }
-.mapbox img { display: block; width: 100%; opacity: .75; }
-.dot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid #fff; }
-.dot.d { background: var(--red); }
-.dot.w { background: var(--gold); }
-.legend { display: flex; gap: 16px; margin-top: 10px; color: var(--muted); font-size: 13px; }
 
 .nav {
   position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 10;
@@ -248,3 +242,17 @@ body { padding-bottom: calc(105px + env(safe-area-inset-bottom)); }
 .gcard .gn,.gcard .gp { display:block; }
 /* Explicitly hide buttons with a later display override. */
 .spin-button.hidden { display: none; }
+
+/* v0.3 */
+.brand small{font-size:12px;color:var(--muted)}
+.page-enter{animation:rise .38s ease both}
+.page-enter .card,.page-enter .mrow,.page-enter .mcard,.page-enter .award,.page-enter .gcard,.page-enter .stat{animation:rise .48s ease both}
+.page-enter :nth-child(2){animation-delay:40ms}.page-enter :nth-child(3){animation-delay:80ms}.page-enter :nth-child(4){animation-delay:120ms}
+button{transition:transform .16s ease,background .2s ease,border-color .2s ease}button:active:not(:disabled){transform:scale(.96)}
+.gcard.ok{animation:answer-pop .45s ease}.gcard.no{animation:answer-shake .35s ease}
+@keyframes answer-pop{50%{transform:scale(1.035)}}@keyframes answer-shake{25%,75%{transform:translateX(5px)}50%{transform:translateX(-5px)}}
+#roast-mode{margin-top:12px;width:100%}
+#build-hero{width:100%;padding:12px;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+.build-portrait{width:100%;max-height:180px;object-fit:cover;border-radius:14px}
+.build-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.build-item{font-size:12px;text-align:center;background:var(--card2);padding:6px;border-radius:10px}.build-item img{width:100%;display:block;border-radius:6px;margin-bottom:5px}
+.hidden{display:none!important}

@@ -109,6 +109,7 @@ function openTab(name) {
   if (name === 'meta') { loadMeta(); }
   if (name === 'home') { renderHome(); fetchMeta().then(function(){if(activeTab==='home'){renderHome();}}).catch(function(){}); }
   if (name === 'game') { renderChallenge(); }
+  animatePage(byId('tab-'+name));
   window.scrollTo(0, 0);
 }
 
@@ -154,7 +155,6 @@ function start(pid, stayHome) {
   matchList = [];
   hide(['hero', 'awards', 'roast', 'items', 'scores', 'tips', 'table']);
   byId('history').innerHTML = '';
-  byId('map').innerHTML = '';
   setStatus('Ищу матчи...', false, true);
   openTab(stayHome ? 'home' : 'review');
   renderChallenge();
@@ -245,7 +245,7 @@ function render(m) {
   var feeder = ps.slice().sort(function (a, b) { return b.p.deaths - a.p.deaths; })[0];
   var best = ps.slice().sort(function (a, b) { return b.kda - a.kda; })[0];
   renderHero(m, me ? me : best, !!me);
-  renderAwards(feeder, best);
+  renderAwards(feeder, best, ps);
   if (me) {
     renderRoast(m, me, ps);
     renderScores(me, ps);
@@ -257,7 +257,6 @@ function render(m) {
   }
   renderItems(me);
   renderTable(ps, me);
-  renderMap(m, me);
 }
 
 /* ---------- шапка, награды, таблица ---------- */
@@ -286,9 +285,10 @@ function awardHTML(cls, label, x) {
   );
   return div(cat('award ', cls), cat(imgTag(x.p.hero_id, 'bg'), div('shade', ''), div('in', inner)));
 }
-function renderAwards(feeder, best) {
-  byId('awards').innerHTML = div('pair', cat(awardHTML('feeder', 'Главный фидер', feeder), awardHTML('best', 'Лучший по матчу', best)));
-  show('awards');
+function renderAwards(feeder, best, ps) {
+  var specs=[['feeder','Главный фидер','deaths'],['best','Убийца','kills'],['best','Ассистент','assists'],['best','Миллионер','gold_per_min'],['best','Машина урона','hero_damage'],['best','Прораб','tower_damage'],['best','Доктор','hero_healing'],['best','Крипожор','last_hits'],['best','Саппорт','observer_uses']];
+  var cards=specs.filter(function(s){return ps.some(function(x){return Number.isFinite(x.p[s[2]]) && x.p[s[2]]>0;});}).map(function(s){var x=ps.slice().sort(function(a,b){return num(b.p[s[2]])-num(a.p[s[2]]);})[0];return awardHTML(s[0],s[1]+' · '+x.p[s[2]],x);});
+  byId('awards').innerHTML=div('label','Номинации матча')+div('pair',awardHTML('best','Лучший KDA',best)+cards.join(''));show('awards');
 }
 
 function maxOf(ps, key) {
@@ -387,7 +387,15 @@ function renderRoast(m, me, ps) {
     lines.push('Игра как овсянка: не вкусно, не противно, не запомнилось. Хоть раз сделай что-то безумное, например купи Рошана.');
     lines.push('Всё ровно, как кардиограмма мертвеца. Ни фида, ни подвигов. Рискни хоть раз.');
   }
-  var small = 'Дальше идут нормальные советы, без шуток.';
+  if(readValue('dota-coach.roast')==='hard'){
+    lines=[];
+    if(p.deaths>7) lines.push('Блядь, '+p.deaths+' смертей! Ты, сука, тестировал респавн? Нахуя лезть без вижна?');
+    if(p.gold_per_min<330) lines.push('Ебать, '+p.gold_per_min+' GPM. Ты, блядь, крипов уговаривал сдохнуть? Не пропускай волны, сука.');
+    if(part<.3) lines.push('Пиздец, в драках тебя хуй найдёшь. Нахуя команда дерётся вчетвером? Следи за союзниками.');
+    if(!me.win && p.gold_per_min>600) lines.push('Ебать, финансовый гений. Столько золота, а трон проебали. Нахуй бесконечный фарм — дави вышки.');
+    if(!lines.length) lines.push(me.win?'Ебать, победа! Вот это, сука, дело. Не проеби форму.':'Блядь, катку проебали. Разбери ошибки, а не еби мозги курьеру.');
+  }
+  var small = 'Ниже — конкретные советы по статистике.';
   byId('roast').innerHTML = div('card roast', cat(div('big', pick(lines)), div('small', small)));
   show('roast');
 }
@@ -412,46 +420,6 @@ function renderTips(me, ps) {
   if (tips.length === 0) { add('', 'Игра ровная', 'Явных провалов нет. Попробуй раньше брать башни после выигранной драки.'); }
   byId('tips').innerHTML = cat(div('label', 'Что улучшить в следующей игре'), div('card', tips.join('')));
   show('tips');
-}
-
-/* ---------- карта ---------- */
-function renderMap(m, me) {
-  var box = byId('map');
-  if (!me) {
-    box.innerHTML = div('card', 'Карта показывается, когда твой ID есть в матче.');
-    return;
-  }
-  var p = me.p;
-  var dots = '';
-  var deaths = p.deaths_log ? p.deaths_log : [];
-  var wards = p.obs_log ? p.obs_log : [];
-  var found = 0;
-  function place(x, y, cls) {
-    if (x === undefined || y === undefined) { return ''; }
-    found = found + 1;
-    var left = ((x - 64) / 128) * 100;
-    var top = 100 - ((y - 64) / 128) * 100;
-    return cat(LT, 'div class=', Q, 'dot ', cls, Q, ' style=', Q, 'left', COLON, left, '%', COLON, 'top', COLON, top, '%', Q, GT, LT, SL, 'div', GT);
-  }
-  var pos = p.lane_pos ? p.lane_pos : null;
-  wards.forEach(function (w) { dots = cat(dots, place(w.x, w.y, 'w')); });
-  var killed = p.killed_by ? p.killed_by : null;
-  var logs = p.deaths_pos ? p.deaths_pos : null;
-  if (logs) {
-    for (var kx in logs) {
-      for (var ky in logs[kx]) {
-        for (var n = 0; n !== logs[kx][ky]; n = n + 1) { dots = cat(dots, place(Number(kx), Number(ky), 'd')); }
-      }
-    }
-  }
-  if (found === 0) {
-    box.innerHTML = div('card', 'У этого матча нет данных о позициях. OpenDota отдаёт их только для полностью разобранных игр. Попробуй другой матч из истории или подожди, пока матч разберут.');
-    return;
-  }
-  var mapUrl = cat(HTTPS, 'cdn.cloudflare.steamstatic.com', SL, 'apps', SL, 'dota2', SL, 'images', SL, 'dota_react', SL, 'minimap', SL, 'minimap.png');
-  var image = cat(LT, 'img src=', Q, mapUrl, Q, ' alt=', Q, Q, GT);
-  var legend = div('legend', cat(tag('span', {}, 'Красные: где ты умирал'), tag('span', {}, 'Жёлтые: твои варды')));
-  box.innerHTML = cat(div('mapbox', cat(image, dots)), legend);
 }
 
 /* ---------- предметы ---------- */
@@ -732,9 +700,9 @@ function manualChallenge() {
   if(c && c.mode==='chaos' && window.confirm('Подтверждаешь, что выполнил задание в согласованной игре с друзьями?')) { finalizeChallenge(pid,state,c,'manual','Проверка игроком, не OpenDota.',null); }
 }
 function showFun(part) {
-  var isQuiz=part==='quiz';
-  flag('challenge-panel',!isQuiz); flag('quiz-panel',isQuiz);
-  byId('fun-challenge').classList.toggle('on',!isQuiz); byId('fun-quiz').classList.toggle('on',isQuiz);
+  var isQuiz=part==='quiz'; var isBuild=part==='build'; flag('build-panel',isBuild); byId('fun-build').classList.toggle('on',isBuild); if(isBuild){loadBuildHeroes();}
+  flag('challenge-panel',!isQuiz&&!isBuild); flag('quiz-panel',isQuiz);
+  byId('fun-challenge').classList.toggle('on',!isQuiz&&!isBuild); byId('fun-quiz').classList.toggle('on',isQuiz);
   if(!isQuiz){renderChallenge();}
 }
 function proRate(h){return num(h.pro_pick)>0 ? num(h.pro_win)*100/num(h.pro_pick):0;}
@@ -762,6 +730,8 @@ function quizAnswer(index){
   if(correct){quizScore++;if(quizScore>quizBest()){storeValue('dota-coach.quiz-best',String(quizScore));}}
   else{quizScore=0;}
   renderQuiz();
+  var counter=byId('game').querySelector('[data-choice="1"] .gp');
+  if(counter){var target=proRate(quizPair[1]), begin=performance.now();function tick(t){var f=Math.min(1,(t-begin)/750);counter.textContent=(target*(1-Math.pow(1-f,3))).toFixed(1)+'%';if(f<1&&counter.isConnected)requestAnimationFrame(tick);}requestAnimationFrame(tick);}
   byId('game').querySelector('[data-choice="'+best+'"]').classList.add('ok');
   if(!correct){byId('game').querySelector('[data-choice="'+index+'"]').classList.add('no');}
   var feedback=byId('quiz-feedback');feedback.textContent=correct?'В точку!':'Не угадал. Серия сброшена.';feedback.classList.add(correct?'ok':'no');
@@ -773,7 +743,28 @@ async function startQuiz(){
   catch(e){byId('game').textContent='Данных пока недостаточно. Попробуй позже.';flag('quiz-start',true);}
   finally{button.disabled=false;}
 }
+function animatePage(el){if(!el)return;el.classList.remove('page-enter');void el.offsetWidth;el.classList.add('page-enter');}
+function loadBuildHeroes(){var select=byId('build-hero');if(select.options.length)return;loadHeroes().then(function(){Object.keys(heroes).sort(function(a,b){return hero(a).localized_name.localeCompare(hero(b).localized_name);}).forEach(function(id){var o=document.createElement('option');o.value=id;o.textContent=hero(id).localized_name;select.appendChild(o);});}).catch(function(){byId('build-result').textContent='Не удалось загрузить героев.';});}
+async function generateBuild(chaos){
+ var out=byId('build-result'), id=byId('build-hero').value;
+ if(!id){out.textContent='Выбери героя после загрузки.';return;}
+ out.textContent='Подбираю предметы…';
+ await loadItems();
+ var all=Object.values(itemsById).filter(function(i){return i.img&&i.dname&&i.cost>=1800&&!i.dname.startsWith('Recipe')&&!i.dname.includes('Boots');});
+ var h=hero(id), roles=h.roles||[], names=chaos?[]:roles.includes('Carry')?['Black King Bar','Manta Style','Butterfly','Daedalus','Satanic','Monkey King Bar','Eye of Skadi']:roles.includes('Support')?['Force Staff','Glimmer Cape','Mekansm','Guardian Greaves','Solar Crest','Lotus Orb','Eul']:['Blink Dagger','Black King Bar','Shiva','Lotus Orb','Aghanim','Heart of Tarrasque','Pipe of Insight'];
+ var pool=chaos?all:all.filter(function(i){return names.some(function(n){return i.dname.includes(n);});});
+ var boots=Object.values(itemsById).filter(function(i){return ['Phase Boots','Power Treads','Arcane Boots','Tranquil Boots'].includes(i.dname);});
+ var selected=[];if(!chaos&&boots.length)selected.push(pick(boots));
+ while(selected.length<6&&pool.length){var item=pool.splice(Math.floor(Math.random()*pool.length),1)[0];if(!selected.some(function(x){return x.id===item.id;}))selected.push(item);}
+ if(selected.length<6){out.textContent='Недостаточно данных о предметах для сборки.';return;}
+ out.innerHTML=div('label',escapeHTML(h.localized_name))+imgTag(id,'build-portrait')+div('small',chaos?'Хаос — только для дружеского лобби.':'Случайная сборка по ролям героя, не оптимальный гайд.')+div('build-grid',selected.map(function(i){return div('build-item','<img src="'+escapeHTML(IMG+i.img)+'" alt="">'+escapeHTML(i.dname));}).join(''));animatePage(out);
+}
 function initFun() {
+  byId('fun-build').addEventListener('click',function(){showFun('build');});
+  byId('build-normal').addEventListener('click',function(){generateBuild(false);});
+  byId('build-chaos').addEventListener('click',function(){generateBuild(true);});
+  var mode=byId('roast-mode');function sync(){mode.textContent='Режим: '+(readValue('dota-coach.roast')==='hard'?'Жесть 🔥':'обычный');}sync();mode.addEventListener('click',function(){storeValue('dota-coach.roast',readValue('dota-coach.roast')==='hard'?'normal':'hard');sync();if(currentMatch)render(currentMatch);});
+
   byId('fun-challenge').addEventListener('click',function(){showFun('challenge');});
   byId('fun-quiz').addEventListener('click',function(){showFun('quiz');});
   byId('challenge-ranked').addEventListener('click',function(){setFunMode('ranked');});

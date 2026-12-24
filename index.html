@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dota Coach</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css">
+<script src="https://telegram.org/js/telegram-web-app.js?v=0.3"></script>
+<link rel="stylesheet" href="style.css?v=0.3">
 </head>
 <body>
 
 <header class="top">
-  <div class="brand">Dota Coach</div>
+  <div class="brand">Dota Coach <small>v0.3</small></div>
   <form id="form" class="search">
     <input id="pid" placeholder="Dota ID" inputmode="numeric" pattern="[0-9]+" maxlength="10" aria-label="Dota ID" required>
     <button type="submit">Разобрать</button>
@@ -33,7 +33,7 @@
     <div id="scores" class="hidden"></div>
     <div id="tips" class="hidden"></div>
     <div id="table" class="hidden"></div>
-    <div id="map"></div>
+    <button id="roast-mode" type="button" class="ghost">Режим: обычный</button>
   </section>
 
   <section id="tab-history" class="tab hidden">
@@ -54,7 +54,7 @@
     <div class="label">Фан-зона</div>
     <div class="seg">
       <button type="button" id="fun-challenge" class="on">Рулетка</button>
-      <button type="button" id="fun-quiz">Больше / меньше</button>
+      <button type="button" id="fun-quiz">Больше / меньше</button><button type="button" id="fun-build">Сборки</button>
     </div>
     <div id="challenge-panel">
       <div class="card casino">
@@ -80,6 +80,7 @@
       </div>
       <div id="challenge-history" class="card"></div>
     </div>
+    <div id="build-panel" class="hidden card"><div class="label">Случайная сборка</div><select id="build-hero" aria-label="Герой"></select><div class="seg"><button id="build-normal">Обычная</button><button id="build-chaos">Хаос</button></div><div id="build-result"></div></div>
     <div id="quiz-panel" class="hidden">
       <div id="game"></div>
       <button type="button" id="quiz-start" class="spin-button">Начать игру</button>
@@ -95,6 +96,6 @@
   <button type="button" data-tab="game"><i>◆</i><span>Фан-зона</span></button>
 </nav>
 
-<script src="app.js"></script>
+<script src="app.js?v=0.3"></script>
 </body>
 </html>
