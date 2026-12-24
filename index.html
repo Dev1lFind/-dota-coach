@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dota Coach</title>
-<script src="https://telegram.org/js/telegram-web-app.js?v=0.3"></script>
-<link rel="stylesheet" href="style.css?v=0.3">
+<script src="https://telegram.org/js/telegram-web-app.js?v=0.4"></script>
+<link rel="stylesheet" href="style.css?v=0.4">
 </head>
 <body>
 
 <header class="top">
-  <div class="brand">Dota Coach <small>v0.3</small></div>
+  <div class="brand">Dota Coach <small>v0.4</small></div>
   <form id="form" class="search">
     <input id="pid" placeholder="Dota ID" inputmode="numeric" pattern="[0-9]+" maxlength="10" aria-label="Dota ID" required>
     <button type="submit">Разобрать</button>
@@ -27,13 +27,13 @@
 
   <section id="tab-review" class="tab hidden">
     <div id="hero" class="hidden"></div>
-    <div id="awards" class="hidden"></div>
     <div id="roast" class="hidden"></div>
     <div id="items" class="hidden"></div>
     <div id="scores" class="hidden"></div>
     <div id="tips" class="hidden"></div>
+    <div id="awards" class="hidden"></div>
     <div id="table" class="hidden"></div>
-    <button id="roast-mode" type="button" class="ghost">Режим: обычный</button>
+    
   </section>
 
   <section id="tab-history" class="tab hidden">
@@ -80,7 +80,7 @@
       </div>
       <div id="challenge-history" class="card"></div>
     </div>
-    <div id="build-panel" class="hidden card"><div class="label">Случайная сборка</div><select id="build-hero" aria-label="Герой"></select><div class="seg"><button id="build-normal">Обычная</button><button id="build-chaos">Хаос</button></div><div id="build-result"></div></div>
+    <div id="build-panel" class="hidden card"><div class="label">Случайная сборка</div><p class="muted">Случайный герой и шесть случайных предметов. Для дружеского лобби.</p><button id="build-chaos" class="spin-button">Крутить сборку</button><div id="build-result"></div></div>
     <div id="quiz-panel" class="hidden">
       <div id="game"></div>
       <button type="button" id="quiz-start" class="spin-button">Начать игру</button>
@@ -96,6 +96,6 @@
   <button type="button" data-tab="game"><i>◆</i><span>Фан-зона</span></button>
 </nav>
 
-<script src="app.js?v=0.3"></script>
+<script src="app.js?v=0.4"></script>
 </body>
 </html>

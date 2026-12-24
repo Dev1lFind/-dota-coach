@@ -286,9 +286,9 @@ function awardHTML(cls, label, x) {
   return div(cat('award ', cls), cat(imgTag(x.p.hero_id, 'bg'), div('shade', ''), div('in', inner)));
 }
 function renderAwards(feeder, best, ps) {
-  var specs=[['feeder','Главный фидер','deaths'],['best','Убийца','kills'],['best','Ассистент','assists'],['best','Миллионер','gold_per_min'],['best','Машина урона','hero_damage'],['best','Прораб','tower_damage'],['best','Доктор','hero_healing'],['best','Крипожор','last_hits'],['best','Саппорт','observer_uses']];
+  var specs=[['feeder','Спонсор врагов','deaths'],['best','Убийца','kills'],['best','Ассистент','assists'],['best','Золотой магнат','gold_per_min'],['best','Машина урона','hero_damage'],['best','Прораб','tower_damage'],['best','Доктор','hero_healing'],['best','Крипожор','last_hits'],['best','Саппорт','observer_uses']];
   var cards=specs.filter(function(s){return ps.some(function(x){return Number.isFinite(x.p[s[2]]) && x.p[s[2]]>0;});}).map(function(s){var x=ps.slice().sort(function(a,b){return num(b.p[s[2]])-num(a.p[s[2]]);})[0];return awardHTML(s[0],s[1]+' · '+x.p[s[2]],x);});
-  byId('awards').innerHTML=div('label','Номинации матча')+div('pair',awardHTML('best','Лучший KDA',best)+cards.join(''));show('awards');
+  byId('awards').innerHTML=div('label','Номинации матча')+div('award-strip',awardHTML('best','Лучший KDA',best)+cards.join(''));show('awards');
 }
 
 function maxOf(ps, key) {
@@ -387,7 +387,7 @@ function renderRoast(m, me, ps) {
     lines.push('Игра как овсянка: не вкусно, не противно, не запомнилось. Хоть раз сделай что-то безумное, например купи Рошана.');
     lines.push('Всё ровно, как кардиограмма мертвеца. Ни фида, ни подвигов. Рискни хоть раз.');
   }
-  if(readValue('dota-coach.roast')==='hard'){
+  if(true){
     lines=[];
     if(p.deaths>7) lines.push('Блядь, '+p.deaths+' смертей! Ты, сука, тестировал респавн? Нахуя лезть без вижна?');
     if(p.gold_per_min<330) lines.push('Ебать, '+p.gold_per_min+' GPM. Ты, блядь, крипов уговаривал сдохнуть? Не пропускай волны, сука.');
@@ -531,6 +531,7 @@ var funChallenges = [
   {id:'midas_blink', mode:'chaos', rarity:'common', title:'🪙 Инвестор без плана', description:'Купи Hand of Midas и Blink Dagger в одной игре.', xp:70},
   {id:'rapier_win', mode:'chaos', rarity:'legendary', title:'🎰 Ва-банк', description:'Купи Divine Rapier и закончи матч победой. Только в согласованной игре с друзьями.', xp:200}
 ];
+funChallenges.push(...[{"id": "v4_kills_8", "mode": "ranked", "rarity": "common", "title": "Охотник I", "description": "Набери минимум 8 убийств за матч.", "xp": 70, "field": "kills", "threshold": 8}, {"id": "v4_kills_12", "mode": "ranked", "rarity": "rare", "title": "Охотник II", "description": "Набери минимум 12 убийств за матч.", "xp": 110, "field": "kills", "threshold": 12}, {"id": "v4_kills_16", "mode": "ranked", "rarity": "legendary", "title": "Охотник III", "description": "Набери минимум 16 убийств за матч.", "xp": 180, "field": "kills", "threshold": 16}, {"id": "v4_assists_12", "mode": "ranked", "rarity": "common", "title": "Командный игрок I", "description": "Набери минимум 12 ассистов за матч.", "xp": 70, "field": "assists", "threshold": 12}, {"id": "v4_assists_18", "mode": "ranked", "rarity": "rare", "title": "Командный игрок II", "description": "Набери минимум 18 ассистов за матч.", "xp": 110, "field": "assists", "threshold": 18}, {"id": "v4_assists_25", "mode": "ranked", "rarity": "legendary", "title": "Командный игрок III", "description": "Набери минимум 25 ассистов за матч.", "xp": 180, "field": "assists", "threshold": 25}, {"id": "v4_tower_damage_2500", "mode": "ranked", "rarity": "common", "title": "Разрушитель I", "description": "Набери минимум 2500 урона строениям за матч.", "xp": 70, "field": "tower_damage", "threshold": 2500}, {"id": "v4_tower_damage_4000", "mode": "ranked", "rarity": "rare", "title": "Разрушитель II", "description": "Набери минимум 4000 урона строениям за матч.", "xp": 110, "field": "tower_damage", "threshold": 4000}, {"id": "v4_tower_damage_6000", "mode": "ranked", "rarity": "legendary", "title": "Разрушитель III", "description": "Набери минимум 6000 урона строениям за матч.", "xp": 180, "field": "tower_damage", "threshold": 6000}, {"id": "v4_hero_healing_3000", "mode": "ranked", "rarity": "common", "title": "Медик I", "description": "Набери минимум 3000 лечения за матч.", "xp": 70, "field": "hero_healing", "threshold": 3000}, {"id": "v4_hero_healing_5000", "mode": "ranked", "rarity": "rare", "title": "Медик II", "description": "Набери минимум 5000 лечения за матч.", "xp": 110, "field": "hero_healing", "threshold": 5000}, {"id": "v4_hero_healing_8000", "mode": "ranked", "rarity": "legendary", "title": "Медик III", "description": "Набери минимум 8000 лечения за матч.", "xp": 180, "field": "hero_healing", "threshold": 8000}, {"id": "v4_gold_per_min_500", "mode": "ranked", "rarity": "common", "title": "Финансист I", "description": "Набери минимум 500 GPM за матч.", "xp": 70, "field": "gold_per_min", "threshold": 500}, {"id": "v4_gold_per_min_650", "mode": "ranked", "rarity": "rare", "title": "Финансист II", "description": "Набери минимум 650 GPM за матч.", "xp": 110, "field": "gold_per_min", "threshold": 650}, {"id": "v4_gold_per_min_800", "mode": "ranked", "rarity": "legendary", "title": "Финансист III", "description": "Набери минимум 800 GPM за матч.", "xp": 180, "field": "gold_per_min", "threshold": 800}, {"id": "v4_hero_damage_20000", "mode": "ranked", "rarity": "common", "title": "Артиллерист I", "description": "Набери минимум 20000 урона героям за матч.", "xp": 70, "field": "hero_damage", "threshold": 20000}, {"id": "v4_hero_damage_35000", "mode": "ranked", "rarity": "rare", "title": "Артиллерист II", "description": "Набери минимум 35000 урона героям за матч.", "xp": 110, "field": "hero_damage", "threshold": 35000}, {"id": "v4_hero_damage_50000", "mode": "ranked", "rarity": "legendary", "title": "Артиллерист III", "description": "Набери минимум 50000 урона героям за матч.", "xp": 180, "field": "hero_damage", "threshold": 50000}, {"id": "v4_last_hits_150", "mode": "ranked", "rarity": "common", "title": "Фермер I", "description": "Набери минимум 150 ластхитов за матч.", "xp": 70, "field": "last_hits", "threshold": 150}, {"id": "v4_last_hits_250", "mode": "ranked", "rarity": "rare", "title": "Фермер II", "description": "Набери минимум 250 ластхитов за матч.", "xp": 110, "field": "last_hits", "threshold": 250}, {"id": "v4_last_hits_350", "mode": "ranked", "rarity": "legendary", "title": "Фермер III", "description": "Набери минимум 350 ластхитов за матч.", "xp": 180, "field": "last_hits", "threshold": 350}, {"id": "v4_observer_uses_4", "mode": "ranked", "rarity": "common", "title": "Разведчик I", "description": "Набери минимум 4 Observer Ward за матч.", "xp": 70, "field": "observer_uses", "threshold": 4}, {"id": "v4_observer_uses_6", "mode": "ranked", "rarity": "rare", "title": "Разведчик II", "description": "Набери минимум 6 Observer Ward за матч.", "xp": 110, "field": "observer_uses", "threshold": 6}, {"id": "v4_observer_uses_8", "mode": "ranked", "rarity": "legendary", "title": "Разведчик III", "description": "Набери минимум 8 Observer Ward за матч.", "xp": 180, "field": "observer_uses", "threshold": 8}, {"id": "v4_chaos_0", "mode": "chaos", "rarity": "rare", "title": "Башня из сапог", "description": "Собери три разных вида ботинок. Только в дружеском лобби.", "xp": 110}, {"id": "v4_chaos_1", "mode": "chaos", "rarity": "rare", "title": "Двойной удар", "description": "Купи два разных критических предмета. Только в дружеском лобби.", "xp": 110}, {"id": "v4_chaos_2", "mode": "chaos", "rarity": "rare", "title": "Маг на максималках", "description": "Собери Dagon пятого уровня. Только в дружеском лобби.", "xp": 110}, {"id": "v4_chaos_3", "mode": "chaos", "rarity": "rare", "title": "Ледяной огонь", "description": "Собери Shiva’s Guard и Radiance. Только в дружеском лобби.", "xp": 110}, {"id": "v4_chaos_4", "mode": "chaos", "rarity": "rare", "title": "Карусель", "description": "Собери Eul и Wind Waker. Только в дружеском лобби.", "xp": 110}, {"id": "v4_chaos_5", "mode": "chaos", "rarity": "rare", "title": "Танк без тормозов", "description": "Собери Heart и Assault Cuirass. Только в дружеском лобби.", "xp": 110}, {"id": "v4_chaos_6", "mode": "chaos", "rarity": "rare", "title": "Зоопарк", "description": "Собери Helm of the Overlord и Manta. Только в дружеском лобби.", "xp": 110}, {"id": "v4_chaos_7", "mode": "chaos", "rarity": "rare", "title": "Невидимка", "description": "Собери Shadow Blade и Glimmer Cape. Только в дружеском лобби.", "xp": 110}, {"id": "v4_chaos_8", "mode": "chaos", "rarity": "rare", "title": "Мана-машина", "description": "Собери Arcane Boots и Bloodstone. Только в дружеском лобби.", "xp": 110}, {"id": "v4_chaos_9", "mode": "chaos", "rarity": "rare", "title": "Рандом судьбы", "description": "Сыграй на герое из генератора случайных сборок. Только в дружеском лобби.", "xp": 110}]);
 function readValue(key) { try { return localStorage.getItem(key); } catch(e) { return null; } }
 function storeValue(key, value) { try { localStorage.setItem(key, value); return true; } catch(e) { return false; } }
 function challengeKey(pid) { return 'dota-coach.challenge.v1.' + pid; }
@@ -632,6 +633,7 @@ function assessChallenge(c,p,m) {
   var win = typeof m.radiant_win === 'boolean' && Number.isFinite(p.player_slot) ? (p.player_slot < 128) === m.radiant_win : null;
   function data(ok,detail) { return {ok:ok, detail:detail}; }
   function fields(keys) { return keys.every(function(k) { return finiteField(p,k); }); }
+  if(c.field){return fields([c.field])?data(p[c.field]>=c.threshold,String(p[c.field])+" / "+c.threshold):null;}
   switch(c.id) {
     case 'demolition': return fields(['tower_damage']) && win !== null ? data(p.tower_damage >= 1500 && win, p.tower_damage+' урона строениям · '+(win?'победа':'поражение')) : null;
     case 'ambulance': return fields(['hero_healing']) ? data(p.hero_healing >= 2000,p.hero_healing+' лечения') : null;
@@ -700,7 +702,7 @@ function manualChallenge() {
   if(c && c.mode==='chaos' && window.confirm('Подтверждаешь, что выполнил задание в согласованной игре с друзьями?')) { finalizeChallenge(pid,state,c,'manual','Проверка игроком, не OpenDota.',null); }
 }
 function showFun(part) {
-  var isQuiz=part==='quiz'; var isBuild=part==='build'; flag('build-panel',isBuild); byId('fun-build').classList.toggle('on',isBuild); if(isBuild){loadBuildHeroes();}
+  var isQuiz=part==='quiz'; var isBuild=part==='build'; flag('build-panel',isBuild); byId('fun-build').classList.toggle('on',isBuild); if(isBuild){animatePage(byId('build-panel'));}
   flag('challenge-panel',!isQuiz&&!isBuild); flag('quiz-panel',isQuiz);
   byId('fun-challenge').classList.toggle('on',!isQuiz&&!isBuild); byId('fun-quiz').classList.toggle('on',isQuiz);
   if(!isQuiz){renderChallenge();}
@@ -745,25 +747,25 @@ async function startQuiz(){
 }
 function animatePage(el){if(!el)return;el.classList.remove('page-enter');void el.offsetWidth;el.classList.add('page-enter');}
 function loadBuildHeroes(){var select=byId('build-hero');if(select.options.length)return;loadHeroes().then(function(){Object.keys(heroes).sort(function(a,b){return hero(a).localized_name.localeCompare(hero(b).localized_name);}).forEach(function(id){var o=document.createElement('option');o.value=id;o.textContent=hero(id).localized_name;select.appendChild(o);});}).catch(function(){byId('build-result').textContent='Не удалось загрузить героев.';});}
-async function generateBuild(chaos){
- var out=byId('build-result'), id=byId('build-hero').value;
- if(!id){out.textContent='Выбери героя после загрузки.';return;}
- out.textContent='Подбираю предметы…';
- await loadItems();
- var all=Object.values(itemsById).filter(function(i){return i.img&&i.dname&&i.cost>=1800&&!i.dname.startsWith('Recipe')&&!i.dname.includes('Boots');});
- var h=hero(id), roles=h.roles||[], names=chaos?[]:roles.includes('Carry')?['Black King Bar','Manta Style','Butterfly','Daedalus','Satanic','Monkey King Bar','Eye of Skadi']:roles.includes('Support')?['Force Staff','Glimmer Cape','Mekansm','Guardian Greaves','Solar Crest','Lotus Orb','Eul']:['Blink Dagger','Black King Bar','Shiva','Lotus Orb','Aghanim','Heart of Tarrasque','Pipe of Insight'];
- var pool=chaos?all:all.filter(function(i){return names.some(function(n){return i.dname.includes(n);});});
- var boots=Object.values(itemsById).filter(function(i){return ['Phase Boots','Power Treads','Arcane Boots','Tranquil Boots'].includes(i.dname);});
- var selected=[];if(!chaos&&boots.length)selected.push(pick(boots));
- while(selected.length<6&&pool.length){var item=pool.splice(Math.floor(Math.random()*pool.length),1)[0];if(!selected.some(function(x){return x.id===item.id;}))selected.push(item);}
- if(selected.length<6){out.textContent='Недостаточно данных о предметах для сборки.';return;}
- out.innerHTML=div('label',escapeHTML(h.localized_name))+imgTag(id,'build-portrait')+div('small',chaos?'Хаос — только для дружеского лобби.':'Случайная сборка по ролям героя, не оптимальный гайд.')+div('build-grid',selected.map(function(i){return div('build-item','<img src="'+escapeHTML(IMG+i.img)+'" alt="">'+escapeHTML(i.dname));}).join(''));animatePage(out);
+async function generateBuild(){
+ var out=byId('build-result'), btn=byId('build-chaos'); if(btn.disabled)return;btn.disabled=true;
+ try{
+ await Promise.all([loadHeroes(),loadItems()]);
+ var hs=Object.keys(heroes).filter(id=>hero(id).img);
+ var pool=Object.values(itemsById).filter(i=>i.img&&i.dname&&Number(i.cost)>0&&!/recipe|tango|salve|clarity|ward|smoke|dust|teleport scroll|mango|lotus|moon shard|cheese|bottle refill|blood grenade|faerie fire/i.test(i.dname)&&!i.neutral&&!i.is_neutral&&!i.consumable);
+ if(!hs.length||pool.length<6)throw Error('data');
+ var id=pick(hs), chosen=[];while(chosen.length<6)chosen.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+ var wait=ms=>new Promise(r=>setTimeout(r,ms));
+ for(var j=0;j<14;j++){var preview=pick(hs);out.innerHTML=imgTag(preview,'build-portrait')+div('label',escapeHTML(hero(preview).localized_name));await wait(45+j*12);}
+ out.innerHTML=imgTag(id,'build-portrait')+div('label',escapeHTML(hero(id).localized_name))+'<div class="build-grid" id="build-slots"></div>';
+ for(var item of chosen){await wait(240);byId('build-slots').insertAdjacentHTML('beforeend',div('build-item reveal-item','<img src="'+escapeHTML(IMG+item.img)+'" alt="">'+escapeHTML(item.dname)));}
+ out.insertAdjacentHTML('beforeend',div('reward','Стоимость: '+chosen.reduce((s,i)=>s+Number(i.cost),0)+' золота'));
+ }catch(e){out.textContent='Не удалось загрузить героев или предметы. Попробуй снова.';}finally{btn.disabled=false;}
 }
 function initFun() {
   byId('fun-build').addEventListener('click',function(){showFun('build');});
-  byId('build-normal').addEventListener('click',function(){generateBuild(false);});
   byId('build-chaos').addEventListener('click',function(){generateBuild(true);});
-  var mode=byId('roast-mode');function sync(){mode.textContent='Режим: '+(readValue('dota-coach.roast')==='hard'?'Жесть 🔥':'обычный');}sync();mode.addEventListener('click',function(){storeValue('dota-coach.roast',readValue('dota-coach.roast')==='hard'?'normal':'hard');sync();if(currentMatch)render(currentMatch);});
+
 
   byId('fun-challenge').addEventListener('click',function(){showFun('challenge');});
   byId('fun-quiz').addEventListener('click',function(){showFun('quiz');});
